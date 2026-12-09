@@ -156,6 +156,17 @@ impl Lexer {
                     self.read_char();
                     return Token::SlashAssign;
                 }
+                if matches!(self.peek_char(), b'/') {
+                    self.read_char();
+                    self.read_char();
+                    while !matches!(self.ch, b'\n') {
+                        self.read_char();
+                        if self.ch == 0 {
+                            break;
+                        }
+                    }
+                    return self.next_token();
+                }
                 self.read_char();
                 return Token::Slash;
             }
@@ -768,6 +779,64 @@ mod tests {
 
         assert_eq!(lexer.next_token(), Token::Eq);
         assert_eq!(lexer.next_token(), Token::NotEq);
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_skips_line_comments() {
+        let mut lexer = Lexer::new(String::from(
+            "let x = 6 / 2; // skip this comment\nx /= 2; // skip this too\nx",
+        ));
+
+        assert_eq!(lexer.next_token(), Token::Let);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("x")));
+        assert_eq!(lexer.next_token(), Token::Assign);
+        assert_eq!(lexer.next_token(), Token::Int(String::from("6")));
+        assert_eq!(lexer.next_token(), Token::Slash);
+        assert_eq!(lexer.next_token(), Token::Int(String::from("2")));
+        assert_eq!(lexer.next_token(), Token::Semicolon);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("x")));
+        assert_eq!(lexer.next_token(), Token::SlashAssign);
+        assert_eq!(lexer.next_token(), Token::Int(String::from("2")));
+        assert_eq!(lexer.next_token(), Token::Semicolon);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("x")));
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_line_comment_at_eof() {
+        let mut lexer = Lexer::new(String::from("// comment without a newline"));
+
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_consecutive_and_empty_line_comments() {
+        let mut lexer = Lexer::new(String::from("//\n// another comment\r\nlet x = 1;"));
+
+        assert_eq!(lexer.next_token(), Token::Let);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("x")));
+        assert_eq!(lexer.next_token(), Token::Assign);
+        assert_eq!(lexer.next_token(), Token::Int(String::from("1")));
+        assert_eq!(lexer.next_token(), Token::Semicolon);
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_empty_line_comment_at_eof() {
+        let mut lexer = Lexer::new(String::from("//"));
+
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_slashes_in_string_are_not_comments() {
+        let mut lexer = Lexer::new(String::from("\"https://example.com\""));
+
+        assert_eq!(
+            lexer.next_token(),
+            Token::Str(String::from("https://example.com"))
+        );
         assert_eq!(lexer.next_token(), Token::Eof);
     }
 
