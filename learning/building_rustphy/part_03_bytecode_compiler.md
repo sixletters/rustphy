@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: building_rustphy
 title: Part 3 - From Trees to Bytecode
 ---
 

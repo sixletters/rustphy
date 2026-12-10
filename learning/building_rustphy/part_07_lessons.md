@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: building_rustphy
 title: Part 7 - What Building a Compiler Actually Taught Me
 ---
 

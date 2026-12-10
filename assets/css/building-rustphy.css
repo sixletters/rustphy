@@ -1,0 +1,371 @@
+/* Building Rustphy: a small field manual for making a language. */
+:root {
+  color-scheme: light;
+  --paper: #f9f5e9;
+  --paper-deep: #eee5d1;
+  --ink: #292920;
+  --muted: #5c5a4b;
+  --rust: #8a3c28;
+  --rust-dark: #652817;
+  --olive: #536044;
+  --rule: #c9bca2;
+  --terminal: #202922;
+  --terminal-ink: #f0e9d4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #e9e0cc;
+}
+
+body.building-rustphy {
+  margin: 0;
+  color: var(--ink);
+  background-color: #e9e0cc;
+  background-image:
+    linear-gradient(rgba(91, 81, 58, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 81, 58, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  color: #fff;
+  background: var(--rust-dark);
+  font: 700 0.9rem/1.4 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 3px solid #ac4d2e;
+  outline-offset: 4px;
+}
+
+.rustphy-page {
+  width: min(100% - 3rem, 62rem);
+  margin: clamp(1.5rem, 5vw, 4rem) auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 7vw, 6rem);
+  background: var(--paper);
+  border: 1px solid #c9bba0;
+  box-shadow: 7px 7px 0 #d0c2a5, 8px 8px 0 #b8a98c;
+}
+
+.rustphy-article {
+  max-width: 72ch;
+  margin: 0 auto;
+}
+
+/* A double rule gives the title the feel of a printed technical manual. */
+.rustphy-article > h1:first-child {
+  margin: 0 0 1.25rem;
+  padding: 1.2rem 0 1.35rem;
+  color: #25281f;
+  border-top: 5px double var(--rust);
+  border-bottom: 1px solid var(--rule);
+  font-size: clamp(2.2rem, 5.4vw, 3.9rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.rustphy-article > h1:first-child + p {
+  color: var(--rust-dark);
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.rustphy-article > h1:first-child + p + p:has(em:only-child) {
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+h2,
+h3,
+h4 {
+  color: #2b3025;
+  line-height: 1.22;
+  scroll-margin-top: 1.5rem;
+}
+
+h2 {
+  margin: 3.1rem 0 1.1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: clamp(1.65rem, 3vw, 2.05rem);
+  letter-spacing: -0.025em;
+}
+
+h3 {
+  margin: 2.25rem 0 0.85rem;
+  font-size: 1.3rem;
+}
+
+h4 {
+  margin: 1.8rem 0 0.7rem;
+  font-size: 1.1rem;
+}
+
+p,
+ul,
+ol,
+blockquote,
+pre,
+table,
+details {
+  margin-top: 0;
+  margin-bottom: 1.35rem;
+}
+
+ul,
+ol {
+  padding-left: 1.6rem;
+}
+
+li + li {
+  margin-top: 0.3rem;
+}
+
+li::marker {
+  color: var(--rust);
+}
+
+strong {
+  font-weight: 700;
+}
+
+a {
+  color: var(--rust-dark);
+  text-decoration-color: #b97355;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.17em;
+}
+
+a:hover {
+  color: var(--rust);
+  text-decoration-thickness: 2px;
+}
+
+hr {
+  height: 0;
+  margin: 2.6rem 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0.8rem 1.25rem;
+  color: #3c4934;
+  background: #edf0e3;
+  border-left: 4px solid var(--olive);
+  font-style: italic;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+code {
+  padding: 0.1em 0.28em;
+  color: #68301e;
+  background: #eee5d2;
+  border: 1px solid #e1d4bc;
+  border-radius: 2px;
+  font-size: 0.85em;
+}
+
+pre {
+  max-width: 100%;
+  padding: 1.3rem 1.45rem;
+  overflow-x: auto;
+  color: var(--terminal-ink);
+  background: var(--terminal);
+  border: 1px solid #131b15;
+  border-top: 4px solid #687b5e;
+  border-radius: 2px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  tab-size: 4;
+  white-space: pre;
+  -webkit-overflow-scrolling: touch;
+}
+
+pre code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+/* Rouge token colors, chosen for the dark code-paper background. */
+.highlight .c,
+.highlight .c1,
+.highlight .cm,
+.highlight .cp,
+.highlight .cs {
+  color: #b6c4a3;
+  font-style: italic;
+}
+
+.highlight .k,
+.highlight .kc,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt,
+.highlight .ow {
+  color: #edb19a;
+  font-weight: 700;
+}
+
+.highlight .s,
+.highlight .s1,
+.highlight .s2,
+.highlight .sb,
+.highlight .sc,
+.highlight .sd,
+.highlight .se,
+.highlight .sh,
+.highlight .si,
+.highlight .sr,
+.highlight .ss {
+  color: #c9dfa3;
+}
+
+.highlight .m,
+.highlight .mf,
+.highlight .mh,
+.highlight .mi,
+.highlight .mo,
+.highlight .il {
+  color: #eacb8b;
+}
+
+.highlight .n,
+.highlight .na,
+.highlight .nb,
+.highlight .nc,
+.highlight .nf,
+.highlight .nn,
+.highlight .nt {
+  color: #c3dfdc;
+}
+
+.highlight .o,
+.highlight .p {
+  color: #f0e9d4;
+}
+
+table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  -webkit-overflow-scrolling: touch;
+}
+
+th,
+td {
+  min-width: 6rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #cfc2a9;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: #f9f5e9;
+  background: #4b5843;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+tbody tr:nth-child(even) {
+  background: #f0eadb;
+}
+
+details {
+  padding: 0.85rem 1.1rem;
+  background: #f0ead9;
+  border: 1px solid #cbbda3;
+  border-left: 4px solid var(--rust);
+}
+
+summary {
+  color: var(--rust-dark);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details[open] summary {
+  margin-bottom: 0.8rem;
+}
+
+details > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  body.building-rustphy {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .rustphy-page {
+    width: calc(100% - 1.5rem);
+    margin: 0.75rem auto 1.5rem;
+    padding: 1.6rem 1.15rem 2rem;
+    box-shadow: 4px 4px 0 #d0c2a5;
+  }
+
+  .rustphy-article > h1:first-child {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+
+  h2 {
+    margin-top: 2.5rem;
+  }
+
+  pre {
+    padding: 1rem;
+    font-size: 0.78rem;
+  }
+}

@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: building_rustphy
 title: Part 0 - Why I Built a Programming Language
 ---
 

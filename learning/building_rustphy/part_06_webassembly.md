@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: building_rustphy
 title: Part 6 - Compiling to WebAssembly
 ---
 

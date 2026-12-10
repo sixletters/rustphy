@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: building_rustphy
 title: Part 5 - Closures, Symbol Tables, and Escape Analysis
 ---
 

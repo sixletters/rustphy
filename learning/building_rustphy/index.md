@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: building_rustphy
 title: Building Rustphy - A Compiler From Scratch
 ---
 
