@@ -180,10 +180,20 @@ impl Lexer {
                 return Token::Asterisk;
             }
             b'<' => {
+                if matches!(self.peek_char(), b'=') {
+                    self.read_char();
+                    self.read_char();
+                    return Token::Lteq;
+                }
                 self.read_char();
                 return Token::Lt;
             }
             b'>' => {
+                if matches!(self.peek_char(), b'=') {
+                    self.read_char();
+                    self.read_char();
+                    return Token::Gteq;
+                }
                 self.read_char();
                 return Token::Gt;
             }
@@ -779,6 +789,33 @@ mod tests {
 
         assert_eq!(lexer.next_token(), Token::Eq);
         assert_eq!(lexer.next_token(), Token::NotEq);
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_comparison_operators() {
+        let mut lexer = Lexer::new(String::from("a <= b >= c < d > e"));
+
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("a")));
+        assert_eq!(lexer.next_token(), Token::Lteq);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("b")));
+        assert_eq!(lexer.next_token(), Token::Gteq);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("c")));
+        assert_eq!(lexer.next_token(), Token::Lt);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("d")));
+        assert_eq!(lexer.next_token(), Token::Gt);
+        assert_eq!(lexer.next_token(), Token::Ident(String::from("e")));
+        assert_eq!(lexer.next_token(), Token::Eof);
+    }
+
+    #[test]
+    fn test_next_token_comparison_operators_at_eof() {
+        let mut lexer = Lexer::new(String::from("<= >= < >"));
+
+        assert_eq!(lexer.next_token(), Token::Lteq);
+        assert_eq!(lexer.next_token(), Token::Gteq);
+        assert_eq!(lexer.next_token(), Token::Lt);
+        assert_eq!(lexer.next_token(), Token::Gt);
         assert_eq!(lexer.next_token(), Token::Eof);
     }
 

@@ -20,7 +20,9 @@ pub enum Token {
     Asterisk,
     Slash,
     Lt,
+    Lteq,
     Gt,
+    Gteq,
     Eq,
     NotEq,
     And,
@@ -65,6 +67,8 @@ impl Token {
         match self {
             Token::Illegal(c) => c.to_string(),
             Token::Eof => "EOF".to_string(),
+            Token::Gteq => ">=".to_string(),
+            Token::Lteq => "<=".to_string(),
             Token::Float(s) => s.clone(),
             Token::Ident(s) => s.clone(),
             Token::Int(s) => s.clone(),

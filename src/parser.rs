@@ -138,7 +138,9 @@ impl Parser {
             | Token::SlashAssign => Precedence::ASSIGN,
             Token::And | Token::Or => Precedence::LOGICAL,
             Token::Eq | Token::NotEq => Precedence::EQUALS,
-            Token::Lt | Token::Gt | Token::In => Precedence::LESSGREATER,
+            Token::Lt | Token::Gt | Token::In | Token::Lteq | Token::Gteq => {
+                Precedence::LESSGREATER
+            }
             Token::DotDot | Token::DotDotEquals => Precedence::SUM, // Range has same precedence as +/-
             Token::Plus | Token::Minus => Precedence::SUM,
             Token::Asterisk | Token::Slash => Precedence::PRODUCT,
@@ -675,6 +677,8 @@ impl Parser {
                     Token::Lt => (InfixOp::Lt, None),
                     Token::Gt => (InfixOp::Gt, None),
                     Token::Eq => (InfixOp::Eq, None),
+                    Token::Gteq => (InfixOp::Gteq, None),
+                    Token::Lteq => (InfixOp::Lteq, None),
                     Token::NotEq => (InfixOp::NotEq, None),
                     Token::And => (InfixOp::And, None),
                     Token::Or => (InfixOp::Or, None),
@@ -758,6 +762,54 @@ mod tests {
         let lexer = Lexer::new(input.to_string());
         let mut parser = Parser::new(lexer);
         parser.parse_program()
+    }
+
+    #[test]
+    fn test_parse_comparison_operators() {
+        for (input, expected_operator) in [
+            ("3 <= 4", InfixOp::Lteq),
+            ("3 >= 4", InfixOp::Gteq),
+            ("3 < 4", InfixOp::Lt),
+            ("3 > 4", InfixOp::Gt),
+        ] {
+            let expression = parse_expression(input).unwrap();
+            match expression {
+                ExpressionNode::Infix { operator, .. } => {
+                    assert_eq!(operator, expected_operator);
+                }
+                other => panic!("Expected infix expression, got {:?}", other),
+            }
+        }
+    }
+
+    #[test]
+    fn test_comparison_precedence() {
+        let expression = parse_expression("1 + 2 <= 3 * 2").unwrap();
+        match expression {
+            ExpressionNode::Infix {
+                operator,
+                left,
+                right,
+                ..
+            } => {
+                assert_eq!(operator, InfixOp::Lteq);
+                assert!(matches!(
+                    *left,
+                    ExpressionNode::Infix {
+                        operator: InfixOp::Add,
+                        ..
+                    }
+                ));
+                assert!(matches!(
+                    *right,
+                    ExpressionNode::Infix {
+                        operator: InfixOp::Multiply,
+                        ..
+                    }
+                ));
+            }
+            other => panic!("Expected comparison expression, got {:?}", other),
+        }
     }
 
     #[test]

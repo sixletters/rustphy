@@ -1165,6 +1165,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn test_inclusive_comparisons() {
+        let cases = [
+            (Value::Number(3), Value::Number(3), BINOPS::Le, true),
+            (Value::Number(4), Value::Number(3), BINOPS::Le, false),
+            (Value::Number(3), Value::Number(3), BINOPS::Ge, true),
+            (Value::Number(3), Value::Number(4), BINOPS::Ge, false),
+            (Value::Float(3.0), Value::Number(3), BINOPS::Le, true),
+            (Value::Number(4), Value::Float(3.5), BINOPS::Ge, true),
+        ];
+
+        for (left, right, operator, expected) in cases {
+            let mut vm = Machine::new();
+            vm.os.push(left);
+            vm.os.push(right);
+            vm.execute_binop(&operator).unwrap();
+            assert!(matches!(vm.os.pop(), Some(Value::Bool(actual)) if actual == expected));
+        }
+    }
+
+    #[test]
     fn test_new_machine() {
         let vm = Machine::new();
         assert_eq!(vm.os.len(), 0);

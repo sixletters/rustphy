@@ -67,6 +67,10 @@ pub enum InfixOp {
     Lt,
     /// Greater than comparison (`>`)
     Gt,
+    /// Greater than equals comparison (`>=`)
+    Gteq,
+    /// less than equals comparison (`<=`)
+    Lteq,
     /// Equality comparison (`==`)
     Eq,
     /// Inequality comparison (`!=`)
@@ -101,6 +105,8 @@ impl From<InfixOp> for BINOPS {
             InfixOp::Divide => BINOPS::Divide,
             InfixOp::Lt => BINOPS::Lt,
             InfixOp::Gt => BINOPS::Gt,
+            InfixOp::Gteq => BINOPS::Ge,
+            InfixOp::Lteq => BINOPS::Le,
             InfixOp::Eq => BINOPS::Eq,
             InfixOp::NotEq => BINOPS::Neq,
             InfixOp::And => BINOPS::And,
@@ -126,6 +132,8 @@ impl fmt::Display for InfixOp {
             InfixOp::Or => "||",
             InfixOp::Assign => "=",
             InfixOp::In => "in",
+            InfixOp::Gteq => ">=",
+            InfixOp::Lteq => "<=",
         };
         write!(f, "{}", s)
     }
@@ -1238,6 +1246,8 @@ mod tests {
         assert_eq!(BINOPS::from(InfixOp::Divide), BINOPS::Divide);
         assert_eq!(BINOPS::from(InfixOp::Lt), BINOPS::Lt);
         assert_eq!(BINOPS::from(InfixOp::Gt), BINOPS::Gt);
+        assert_eq!(BINOPS::from(InfixOp::Lteq), BINOPS::Le);
+        assert_eq!(BINOPS::from(InfixOp::Gteq), BINOPS::Ge);
         assert_eq!(BINOPS::from(InfixOp::Eq), BINOPS::Eq);
         assert_eq!(BINOPS::from(InfixOp::NotEq), BINOPS::Neq);
 
@@ -1263,6 +1273,8 @@ mod tests {
         assert_eq!(format!("{}", InfixOp::Divide), "/");
         assert_eq!(format!("{}", InfixOp::Lt), "<");
         assert_eq!(format!("{}", InfixOp::Gt), ">");
+        assert_eq!(format!("{}", InfixOp::Lteq), "<=");
+        assert_eq!(format!("{}", InfixOp::Gteq), ">=");
         assert_eq!(format!("{}", InfixOp::Eq), "==");
         assert_eq!(format!("{}", InfixOp::NotEq), "!=");
     }
